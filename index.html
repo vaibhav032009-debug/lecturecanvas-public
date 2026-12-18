@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LectureCanvas — Watch Video Lectures &amp; Write Notes Anywhere</title>
+  <meta name="description" content="Free interactive lecture study studio: watch YouTube lectures alongside an infinite stylus whiteboard, automated study schedules (JEE, NEET, Coding, Boards), KaTeX formulas, and an AI voice study coach." />
+  <meta name="keywords" content="LectureCanvas, YouTube lecture notes, stylus whiteboard, JEE study planner, NEET timetable, coding lecture studio, AI study coach" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LectureCanvas — Watch Video Lectures &amp; Write Anywhere" />
+  <meta property="og:description" content="Interactive video lecture workspace with low-latency stylus whiteboard, smart daily schedules, 2D study coach, and AI Q&amp;A." />
+  <meta property="og:image" content="/assets/hero-study.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LectureCanvas — Watch &amp; Write Anywhere" />
+  <meta name="twitter:description" content="Write notes directly over video lectures, plan your exam prep, and study with an interactive AI coach." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%230b0d14'/%3E%3Cpath d='M12 3L4.5 13.5H11L9.5 21L19.5 10.5H13L12 3Z' fill='%23f59e0b'/%3E%3Ccircle cx='18.5' cy='5.5' r='2' fill='%232dd4bf'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css" />
+  <script defer src="/node_modules/katex/dist/katex.min.js"></script>
+  <script defer src="/node_modules/katex/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=pub-1.0.0" />
+</head>
+<body class="paper-dots theme-dark is-home-landing">
+  <!-- Top Studio Bar -->
+  <header id="topbar" class="topbar">
+    <div class="topbar-left">
+      <div class="brand" title="LectureCanvas — Watch lectures &amp; write anywhere">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L4.5 13.5H11L9.5 21L19.5 10.5H13L12 3Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+            <circle cx="18.5" cy="5.5" r="2" fill="#2dd4bf"></circle>
+          </svg>
+        </span>
+        <span class="brand-name"><span>Lecture<span class="brand-name-accent">Canvas</span></span><button id="proPlanBtn" type="button" class="brand-studio-tag" title="View Free vs Pro &amp; Activate License">Pro</button></span>
+      </div>
+      <div class="segmented section-tabs" role="tablist" aria-label="Workspace Section">
+        <button id="workspaceCanvasBtn" type="button" class="seg-btn active" title="Lecture &amp; Writing Canvas">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span>Canvas</span>
+        </button>
+        <button id="studyPlanToggleBtn" type="button" class="seg-btn" title="Open Dedicated Study Plan, Chapters &amp; Library Studio (S)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>Plan</span>
+          <span id="activeTimerPill" class="badge hidden">90:00</span>
+        </button>
+      </div>
+      <form id="urlForm" class="url-form" autocomplete="off">
+        <input id="ytUrlInput" type="text" placeholder="Paste YouTube lecture URL or ID..." aria-label="YouTube lecture URL or video ID">
+        <button type="submit" class="btn btn-primary">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Load</span>
+        </button>
+      </form>
+      <div class="dropdown-wrap">
+        <button id="samplesBtn" type="button" class="btn btn-ghost" title="Today&#39;s scheduled lectures &amp; chapter links">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Schedule</span>
+        </button>
+        <div id="samplesMenu" class="popover-menu hidden"></div>
+      </div>
+      <div class="dropdown-wrap">
+        <button id="recentBtn" type="button" class="btn btn-ghost" title="Recent lectures with saved notes">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+          <span>Recent</span>
+        </button>
+        <div id="recentMenu" class="popover-menu hidden">
+          <div class="popover-title">Saved Lectures</div>
+          <div id="recentList" class="recent-list"></div>
+        </div>
+      </div>
+      <button id="cmdPaletteBtn" type="button" class="btn btn-ghost btn-sm cmd-trigger-btn" title="Quick Command Palette (Ctrl+K)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+
+    <div class="topbar-center home-contextual-hide">
+      <div class="segmented" role="group" aria-label="Workspace layout">
+        <button type="button" class="seg-btn" data-layout="split-left" title="Video docked on left, open writing space on right (plus overlay writing)">
+          Video Left
+        </button>
+        <button type="button" class="seg-btn active" data-layout="split" title="Video docked on right, open writing space on left (plus overlay writing)">
+          Video Right
+        </button>
+        <button type="button" class="seg-btn" data-layout="floating" title="Draggable &amp; resizable video anywhere on canvas">
+          Float
+        </button>
+        <button type="button" class="seg-btn" data-layout="theater" title="Full-screen video with transparent writing overlay">
+          Overlay
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="page-controls home-contextual-hide" title="Notebook pages (video keeps playing when you switch pages)">
+        <button id="prevPageBtn" type="button" class="icon-btn" title="Previous Page">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <span id="pageIndicator" class="page-label">Page 1 / 1</span>
+        <button id="nextPageBtn" type="button" class="icon-btn" title="Next Page">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <button id="addPageBtn" type="button" class="btn btn-ghost btn-sm" title="Add a fresh blank page">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Page</span>
+        </button>
+        <button id="delPageBtn" type="button" class="icon-btn" title="Delete current page" disabled>
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+      <div class="dropdown-wrap">
+        <button id="paperBtn" type="button" class="btn btn-ghost btn-sm" title="Canvas background &amp; note writing style">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+          <span>Style</span>
+        </button>
+        <div id="paperMenu" class="popover-menu popover-right hidden">
+          <div class="popover-title">Study Paper Presets</div>
+          <button type="button" class="menu-item active" data-paper="paper-dots theme-dark">Dark — Dotted</button>
+          <button type="button" class="menu-item" data-paper="paper-grid theme-dark">Dark — Grid</button>
+          <button type="button" class="menu-item" data-paper="paper-ruled theme-dark">Dark — Ruled</button>
+          <button type="button" class="menu-item" data-paper="paper-plain theme-dark">Dark — Clean</button>
+          <button type="button" class="menu-item" data-paper="paper-grid theme-chalk">Chalkboard — Emerald Grid</button>
+          <button type="button" class="menu-item" data-paper="paper-plain theme-oled">Midnight OLED — Pitch</button>
+          <div class="menu-divider"></div>
+          <button type="button" class="menu-item" data-paper="paper-dots theme-light">Light — Dotted</button>
+          <button type="button" class="menu-item" data-paper="paper-grid theme-light">Light — Grid</button>
+          <button type="button" class="menu-item" data-paper="paper-ruled theme-light">Light — Ruled</button>
+          <button type="button" class="menu-item" data-paper="paper-dots theme-cream">Warm Cream — Dotted</button>
+          <button type="button" class="menu-item" data-paper="paper-ruled theme-cream">Warm Cream — Ruled</button>
+          <div class="menu-divider"></div>
+          <div class="popover-title">Note Writing Font</div>
+          <button type="button" class="menu-item active" data-note-font="sans">Clean Sans (Modern UI)</button>
+          <button type="button" class="menu-item" data-note-font="hand">Handwritten (Ink Script)</button>
+          <button type="button" class="menu-item" data-note-font="serif">Academic Serif (Textbook)</button>
+          <button type="button" class="menu-item" data-note-font="mono">Formula Mono (Technical)</button>
+          <div class="menu-divider"></div>
+          <div class="popover-title">Smart Geometry</div>
+          <button type="button" class="menu-item active" id="toggleHoldSnapBtn">✓ Hold-to-Snap Shapes</button>
+          <button type="button" class="menu-item" id="insertAxesBtn">┼ Insert X-Y Axes on Page</button>
+        </div>
+      </div>
+      <button id="formulasBtn" type="button" class="btn btn-ghost btn-sm" title="JEE Quick Formula Cheat Sheets">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"></path></svg>
+        <span>Formulas</span>
+      </button>
+      <button id="questionsToggleBtn" type="button" class="btn btn-ghost btn-sm" title="Open Timestamped Questions &amp; Notes (Q)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <span>Notes</span>
+        <span id="questionsCountBadge" class="badge">0</span>
+      </button>
+      <button id="chatToggleBtn" type="button" class="btn btn-ghost btn-sm" title="Open AI Lecture Tutor (C)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"></path></svg>
+        <span>AI</span>
+      </button>
+      <button id="voiceCoachBtn" type="button" class="btn btn-ghost btn-sm" title="AI Voice Coach is active — click to Pause or Resume">
+        <svg class="ui-ico ico-voice-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <svg class="ui-ico ico-voice-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        <span class="voice-lbl">Voice</span>
+      </button>
+      <div id="exportWrap" class="dropdown-wrap home-contextual-hide">
+        <button id="exportBtn" type="button" class="btn btn-ghost btn-sm" title="Export notes and drawings">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>Export</span>
+        </button>
+        <div id="exportMenu" class="popover-menu popover-right hidden">
+          <div class="popover-title">Save &amp; Export</div>
+          <button type="button" class="menu-item" id="exportPdfBtn">Download All Pages as PDF</button>
+          <button type="button" class="menu-item" id="exportPngBtn">Download Page as PNG</button>
+          <button type="button" class="menu-item" id="exportMdBtn">Download Questions (Markdown)</button>
+          <button type="button" class="menu-item" id="exportJsonBtn">Backup Lecture Data (JSON)</button>
+          <label class="menu-item file-label">
+            Restore Backup (JSON)
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+          </label>
+        </div>
+      </div>
+      <button id="autoHideToggleBtn" type="button" class="btn btn-ghost btn-sm active-focus home-contextual-hide" title="Auto-hide bars during ongoing lecture (F)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h3m12 0h3M12 3v3m0 12v3"></path></svg>
+        <span class="btn-lbl">Focus</span>
+      </button>
+      <button id="helpBtn" type="button" class="icon-btn" title="Shortcuts &amp; Tips (?)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Study Stage -->
+  <main id="stage" class="stage layout-split">
+    <!-- Empty / Welcome State -->
+    <div id="emptyPrompt" class="empty-prompt">
+      <div class="empty-card">
+        <div class="empty-hero">
+          <img src="/assets/hero-study.jpg" alt="LectureCanvas Focus Workspace" class="empty-hero-img">
+          <div class="empty-hero-overlay">
+            <span id="homeScheduleBadge" class="focus-badge">✦ Daily Focus Studio</span>
+          </div>
+        </div>
+        <div class="empty-body">
+          <h1 id="homeScheduleHeading">Today&#39;s Study Schedule</h1>
+          <p id="homeScheduleSub">
+            Resume your next scheduled study block below, or paste any YouTube lecture URL above to annotate live.
+          </p>
+          <div id="homeLiveStatus" class="home-live-status">
+            <span class="live-status-pill is-live">● Live Block: Physics — Kinematics 2D</span>
+            <span class="live-status-pill">4.5h Daily Target • 18/25 PYQs</span>
+          </div>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="emptySampleBtn">
+              ▶ Start Next Block
+            </button>
+            <button type="button" class="btn btn-warm" id="emptyOpenPlanBtn">
+              <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>Open Plan Studio</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="emptyPasteFocusBtn">
+              Paste YouTube Link
+            </button>
+            <button type="button" class="btn btn-ghost" id="emptyFreeCanvasBtn" title="Hide this card and draw across the full screen">
+              Free Canvas
+            </button>
+          </div>
+
+          <!-- Sample scheduled cards (replaced dynamically by studyPlan.js at runtime) -->
+          <div id="homeScheduleGrid" class="subject-quick-grid" aria-label="Today&#39;s Scheduled Lectures">
+            <button type="button" class="subject-quick-card is-now">
+              <div class="sq-thumb-wrap">
+                <img src="/assets/hero-study.jpg" alt="Physics Kinematics">
+                <span class="sq-now-pill">NOW</span>
+                <span class="sq-dur-pill">90m</span>
+              </div>
+              <div class="sq-meta">
+                <span class="sq-tag sq-phy">Physics</span>
+                <strong>Projectile &amp; Relative Motion</strong>
+                <span class="sq-time-range is-now">05:30 – 07:00</span>
+                <small>Lecture + 15 HCV numericals</small>
+              </div>
+            </button>
+            <button type="button" class="subject-quick-card">
+              <div class="sq-thumb-wrap">
+                <img src="/assets/plan-banner.jpg" alt="Chemistry Atomic Structure">
+                <span class="sq-dur-pill">75m</span>
+              </div>
+              <div class="sq-meta">
+                <span class="sq-tag sq-chem">Chemistry</span>
+                <strong>Quantum Numbers &amp; Orbitals</strong>
+                <span class="sq-time-range">07:15 – 08:30</span>
+                <small>NCERT + Coaching Sheet</small>
+              </div>
+            </button>
+            <button type="button" class="subject-quick-card">
+              <div class="sq-thumb-wrap">
+                <img src="/assets/roadmap-horizon.jpg" alt="Maths Quadratic Equations">
+                <span class="sq-dur-pill">90m</span>
+              </div>
+              <div class="sq-meta">
+                <span class="sq-tag sq-math">Maths</span>
+                <strong>Location of Roots &amp; Graphs</strong>
+                <span class="sq-time-range">18:00 – 19:30</span>
+                <small>20 JEE Main PYQs</small>
+              </div>
+            </button>
+            <button type="button" class="subject-quick-card is-done">
+              <div class="sq-thumb-wrap">
+                <img src="/assets/backlog-vault.jpg" alt="Revision Recall">
+                <span class="sq-done-pill">DONE</span>
+                <span class="sq-dur-pill">30m</span>
+              </div>
+              <div class="sq-meta">
+                <span class="sq-tag sq-rev">Revision</span>
+                <strong>Vectors &amp; Basic Calculus</strong>
+                <span class="sq-time-range">04:45 – 05:15</span>
+                <small>Formula sheet active recall</small>
+              </div>
+            </button>
+          </div>
+
+          <div class="home-studio-strip" aria-label="Study Hub Shortcuts">
+            <button type="button" class="studio-mini-card" id="homeOpenPlanCard">
+              <img src="/assets/plan-banner.jpg" alt="Study Plan Studio" loading="lazy">
+              <div>
+                <strong>Study Plan Studio</strong>
+                <small>Timetable, 6-week roadmap &amp; timers</small>
+              </div>
+            </button>
+            <button type="button" class="studio-mini-card" id="homeOpenAiCard">
+              <img src="/assets/ai-tutor-banner.jpg" alt="AI Lecture Tutor" loading="lazy">
+              <div>
+                <strong>AI Lecture Tutor</strong>
+                <small>Video context + your notes &amp; doubts</small>
+              </div>
+            </button>
+            <button type="button" class="studio-mini-card" id="homeOpenBacklogCard">
+              <img src="/assets/backlog-vault.jpg" alt="Study Library" loading="lazy">
+              <div>
+                <strong>Study Library</strong>
+                <small>Import guides, PDFs, links &amp; notes</small>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YouTube Player Container -->
+    <section id="videoShell" class="video-shell hidden" aria-label="YouTube Lecture Player">
+      <div id="splitResizer" class="split-resizer" title="Drag to resize left writing area vs video">
+        <div class="resizer-pill"></div>
+      </div>
+      <div id="floatDragBar" class="float-drag-bar">
+        <span class="drag-grip">⋮⋮ Drag Video</span>
+        <span id="videoTitleSmall" class="video-title-small">Lecture</span>
+        <button id="dockLeftBtn" type="button" class="mini-pill-btn" title="Dock to Left">Dock Left</button>
+        <button id="dockRightBtn" type="button" class="mini-pill-btn" title="Dock to Right">Dock Right</button>
+      </div>
+      <div class="video-frame-wrap">
+        <div id="ytPlayerHost"></div>
+        <iframe id="localDocFrame" class="local-doc-frame hidden" title="Study Material Viewer"></iframe>
+        <div id="videoErrorOverlay" class="video-error-overlay hidden">
+          <div class="error-box">
+            <h3>This video cannot be embedded</h3>
+            <p id="videoErrorMsg">The uploader restricted external embedding for this video.</p>
+            <a id="openYtExternal" href="#" target="_blank" rel="noopener" class="btn btn-primary">Open on YouTube</a>
+          </div>
+        </div>
+      </div>
+      <div id="videoControls" class="video-controls">
+        <button id="playPauseBtn" type="button" class="vc-btn vc-play" title="Play / Pause (Space)" aria-label="Play or Pause">
+          <svg class="ui-ico ico-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <svg class="ui-ico ico-pause hidden" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+        <button id="rewindBtn" type="button" class="vc-btn" title="Back 10s (J)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span>10s</span>
+        </button>
+        <button id="forwardBtn" type="button" class="vc-btn" title="Forward 10s (L)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+          <span>10s</span>
+        </button>
+        <div class="vc-timeline">
+          <span id="currentTimeLabel" class="vc-time">00:00</span>
+          <input id="seekSlider" type="range" min="0" max="100" value="0" step="0.5" aria-label="Seek video">
+          <span id="durationLabel" class="vc-time">00:00</span>
+        </div>
+        <button id="speedBtn" type="button" class="vc-btn vc-speed" title="Playback Speed">1x</button>
+        <div class="vc-loop-group" title="Loop hard derivation from A to B">
+          <button id="loopABtn" type="button" class="vc-btn vc-loop-pt" title="Mark Loop Start (A)">A</button>
+          <button id="loopBBtn" type="button" class="vc-btn vc-loop-pt" title="Mark Loop End (B)">B</button>
+          <button id="loopToggleBtn" type="button" class="vc-btn vc-loop-toggle" title="Toggle / Clear A-B Loop">🔁</button>
+        </div>
+        <button id="clipBookmarkBtn" type="button" class="vc-btn" title="Bookmark current timestamp to Notes &amp; Screen">🔖</button>
+        <button id="muteBtn" type="button" class="vc-btn" title="Mute / Unmute (M)" aria-label="Mute or Unmute">
+          <svg class="ui-ico ico-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg class="ui-ico ico-vol-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+        <button id="askAiVideoBtn" type="button" class="vc-btn vc-ask-ai" title="Ask AI Tutor about this moment (C)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"></path></svg>
+          <span>AI</span>
+        </button>
+        <button id="modePillBtn" type="button" class="vc-mode-pill" title="Toggle between Writing Anywhere and Clicking inside YouTube player (V)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span class="btn-lbl">Writing Mode</span>
+        </button>
+      </div>
+      <div id="floatResizeHandle" class="float-resize-handle" title="Drag to resize video"></div>
+    </section>
+
+    <!-- Committed Ink Layer + Active Stroke Canvas -->
+    <canvas id="committedCanvas" class="committed-canvas"></canvas>
+    <canvas id="inkCanvas" class="ink-canvas"></canvas>
+
+    <!-- Click-Anywhere Text / Question Boxes Layer -->
+    <div id="textLayer" class="text-layer"></div>
+
+    <!-- Collapsible Timestamped Questions & Notes Drawer -->
+    <aside id="questionsDrawer" class="questions-drawer hidden" aria-label="Timestamped Questions and Notes">
+      <div class="drawer-header">
+        <div>
+          <h2>Questions &amp; Notes</h2>
+          <small>Click any timestamp to jump the lecture</small>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="icon-btn" title="Close">✕</button>
+      </div>
+      <div class="drawer-art-banner">
+        <img src="/assets/roadmap-horizon.jpg" alt="Doubts and Formula Pins" loading="lazy">
+        <div class="drawer-art-overlay">
+          <span>Timestamped Doubts &amp; Quick Formula Pins</span>
+        </div>
+      </div>
+      <form id="questionForm" class="question-form">
+        <textarea id="questionInput" rows="3" placeholder="Write a question, doubt, or key formula..."></textarea>
+        <div class="question-form-actions">
+          <button id="addQuestionBtn" type="submit" class="btn btn-primary btn-sm">
+            + Add at <span id="questionTimestampPreview">00:00</span>
+          </button>
+          <button id="pinQuestionCanvasBtn" type="button" class="btn btn-ghost btn-sm" title="Also place this question as a box on the screen">
+            Pin to Screen
+          </button>
+        </div>
+      </form>
+      <div class="drawer-filter">
+        <button type="button" class="filter-chip active" data-filter="all">All</button>
+        <button type="button" class="filter-chip" data-filter="open">Open</button>
+        <button type="button" class="filter-chip" data-filter="resolved">Resolved</button>
+      </div>
+      <div id="questionsList" class="questions-list"></div>
+    </aside>
+
+    <!-- Collapsible AI Lecture Chatbot Drawer -->
+    <aside id="chatDrawer" class="chat-drawer hidden" aria-label="AI Lecture Tutor Chatbot">
+      <div class="drawer-header">
+        <div>
+          <h2>✦ Lecture AI Tutor</h2>
+          <small id="chatContextStatus">Waiting for lecture...</small>
+        </div>
+        <div class="drawer-head-actions">
+          <button id="chatSettingsToggleBtn" type="button" class="icon-btn" title="AI Provider &amp; API Key Settings">⚙</button>
+          <button id="chatClearBtn" type="button" class="icon-btn" title="Clear Chat History">🗑</button>
+          <button id="closeChatBtn" type="button" class="icon-btn" title="Close">✕</button>
+        </div>
+      </div>
+      <div class="drawer-art-banner">
+        <img src="/assets/ai-tutor-banner.jpg" alt="Lecture AI Tutor Visual" loading="lazy">
+        <div class="drawer-art-overlay">
+          <span>Synced with video transcript, screen notes &amp; JEE plan</span>
+        </div>
+      </div>
+      <div id="chatContextBar" class="chat-context-bar">
+        <span id="ctxTranscriptBadge" class="ctx-pill">Transcript: —</span>
+        <span id="ctxQuestionsBadge" class="ctx-pill">0 Questions</span>
+        <span id="ctxNotesBadge" class="ctx-pill">0 Notes</span>
+        <span id="ctxModelBadge" class="ctx-pill">AI: Auto</span>
+      </div>
+      <div id="chatSettingsPanel" class="chat-settings hidden">
+        <label>
+          <span>Provider</span>
+          <select id="chatProviderSelect">
+            <option value="auto">Auto (Server Key or Local Mode)</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI / Compatible (Groq, OpenRouter...)</option>
+            <option value="ollama">Ollama (Local)</option>
+            <option value="local">Local Transcript &amp; Notes Only (No Key)</option>
+          </select>
+        </label>
+        <label id="chatApiKeyRow">
+          <span>API Key (stored only in this browser)</span>
+          <input id="chatApiKeyInput" type="password" placeholder="Paste Gemini or OpenAI API key...">
+        </label>
+        <label id="chatModelRow">
+          <span>Model</span>
+          <input id="chatModelInput" type="text" placeholder="gemini-3.5-flash-lite / gemma-4-26b-a4b-it / gpt-4o-mini">
+        </label>
+        <label id="chatBaseUrlRow" class="hidden">
+          <span>Base URL</span>
+          <input id="chatBaseUrlInput" type="text" placeholder="https://api.openai.com/v1">
+        </label>
+        <div class="chat-settings-actions">
+          <button id="saveChatSettingsBtn" type="button" class="btn btn-primary btn-sm">Save Settings</button>
+        </div>
+      </div>
+      <div class="chat-quick-prompts">
+        <button type="button" class="filter-chip quick-ask" data-prompt="Answer my open questions based on this lecture.">Answer my questions</button>
+        <button type="button" class="filter-chip quick-ask" data-prompt="Explain what is being taught around the current timestamp right now.">Explain current moment</button>
+        <button type="button" class="filter-chip quick-ask" data-prompt="Give me practical future JEE and Class 12 preparation tips based on my current chapter and study plan.">Future prep tips</button>
+        <button type="button" class="filter-chip quick-ask" data-prompt="Summarize this lecture and my notes so far.">Summarize</button>
+      </div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <form id="chatForm" class="chat-form">
+        <textarea id="chatInput" rows="2" placeholder="Ask anything about the video or your questions..."></textarea>
+        <button id="chatSendBtn" type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+    </aside>
+
+    <!-- Dedicated Full-Screen Study Plan & Library Studio Section -->
+    <section id="studyPlanDrawer" class="study-section hidden" aria-label="Study Plan Studio">
+      <div class="study-section-bar">
+        <div class="study-section-bar-inner">
+          <div>
+            <h2>📅 Study Plan Studio</h2>
+            <small>Science-backed focus blocks • Track presets • Personal Study Library</small>
+          </div>
+          <div class="study-tabs" role="tablist">
+            <button type="button" class="study-tab active" data-study-tab="today">Today</button>
+            <button type="button" class="study-tab" data-study-tab="chapters">Chapters</button>
+            <button type="button" class="study-tab" data-study-tab="roadmap">6-Week</button>
+            <button type="button" class="study-tab" data-study-tab="weekly">Weekly <span id="weeklyMiniCount">0/8</span></button>
+            <button type="button" class="study-tab" data-study-tab="library">My Library</button>
+          </div>
+          <button id="closeStudyPlanBtn" type="button" class="btn btn-primary btn-sm" title="Return to Lecture &amp; Writing Canvas (S / Esc)">← Back to Canvas</button>
+        </div>
+      </div>
+      <div id="studyPlanBody" class="study-body"></div>
+    </section>
+
+    <!-- Bottom Floating Writing Toolbar -->
+    <div id="toolbar" class="toolbar" role="toolbar" aria-label="Writing and Annotation Tools">
+      <div class="tool-group">
+        <button type="button" class="tool-btn" data-tool="cursor" title="Click inside YouTube Player (V)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path><path d="M13 13l6 6"></path></svg>
+          <span class="tool-lbl">Video</span>
+        </button>
+        <button type="button" class="tool-btn active" data-tool="pen" title="Pen — Draw or write anywhere (P)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span class="tool-lbl">Pen</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="highlighter" title="Highlighter (H)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"></path><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"></path></svg>
+          <span class="tool-lbl">Highlight</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="line" title="Arrow / Pointer (A)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          <span class="tool-lbl">Arrow</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="rect" title="Box / Frame (R)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect></svg>
+          <span class="tool-lbl">Box</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="text" title="Click anywhere to type a Question/Note (T)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+          <span class="tool-lbl">Type</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="eraser" title="Stroke Eraser (E)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>
+          <span class="tool-lbl">Erase</span>
+        </button>
+        <button type="button" class="tool-btn" data-tool="laser" title="Laser Pointer — fading trace over video/canvas (K)">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="m19 5-4.3 4.3"></path><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg>
+          <span class="tool-lbl">Laser</span>
+        </button>
+        <button id="penStyleBtn" type="button" class="tool-btn" title="Pen Writing Style: Smooth Ink, Calligraphy Nib, Fine Ballpoint, or Dashed">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path></svg>
+          <span class="tool-lbl">Smooth</span>
+        </button>
+        <button id="stylusDirectBtn" type="button" class="tool-btn" title="Direct Stylus Ink (D): Draw continuously on pen movement even if touchscreen driver doesn&#39;t send click/pressure events">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+          <span class="tool-lbl">Stylus</span>
+        </button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-option-wrap">
+        <button id="colorOptionBtn" type="button" class="tool-option-btn" title="Ink Color Options" aria-haspopup="true" aria-expanded="false">
+          <span id="activeColorSwatch" class="option-swatch" style="background: #0f172a;"></span>
+          <svg class="tool-option-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <div id="colorOptionMenu" class="tool-option-popover hidden">
+          <div class="color-group" aria-label="Ink Colors">
+            <button type="button" class="color-dot" data-color="#f8fafc" style="--c:#f8fafc" title="White / Slate"></button>
+            <button type="button" class="color-dot" data-color="#38bdf8" style="--c:#38bdf8" title="Sky Blue"></button>
+            <button type="button" class="color-dot" data-color="#facc15" style="--c:#facc15" title="Yellow"></button>
+            <button type="button" class="color-dot" data-color="#4ade80" style="--c:#4ade80" title="Green"></button>
+            <button type="button" class="color-dot" data-color="#fb7185" style="--c:#fb7185" title="Coral Red"></button>
+            <button type="button" class="color-dot" data-color="#c084fc" style="--c:#c084fc" title="Violet"></button>
+            <button type="button" class="color-dot active" data-color="#0f172a" style="--c:#0f172a" title="Ink Black (great on Light paper)"></button>
+          </div>
+        </div>
+      </div>
+      <div class="tool-option-wrap">
+        <button id="sizeOptionBtn" type="button" class="tool-option-btn" title="Stroke Size Options" aria-haspopup="true" aria-expanded="false">
+          <span id="nibPreviewBadge" class="nib-preview-badge" title="Active ink color &amp; nib size"><span id="nibPreviewDot"></span></span>
+          <svg class="tool-option-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <div id="sizeOptionMenu" class="tool-option-popover hidden">
+          <div class="size-group" aria-label="Stroke Width">
+            <button type="button" class="size-btn" data-size="2.2" title="Fine"><span style="width:4px;height:4px"></span></button>
+            <button type="button" class="size-btn active" data-size="4" title="Medium"><span style="width:7px;height:7px"></span></button>
+            <button type="button" class="size-btn" data-size="7.5" title="Bold"><span style="width:11px;height:11px"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="action-group">
+        <button id="undoBtn" type="button" class="tool-btn" title="Undo (Ctrl+Z)" aria-label="Undo">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+        </button>
+        <button id="redoBtn" type="button" class="tool-btn" title="Redo (Ctrl+Y)" aria-label="Redo">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg>
+        </button>
+        <button id="toggleInkBtn" type="button" class="tool-btn" title="Hide / Show All Ink (I)" aria-label="Toggle Ink Visibility">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+        <button id="clearPageBtn" type="button" class="tool-btn danger" title="Clear Current Page" aria-label="Clear Page">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+        <button id="collapseToolbarBtn" type="button" class="tool-btn" title="Hide Toolbar (expand anytime)" aria-label="Hide Toolbar">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="expandToolbarBtn" type="button" class="toolbar-reopen hidden" title="Show Writing Toolbar">
+      <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+      <span>Tools</span>
+    </button>
+    <button id="focusRevealBtn" type="button" class="focus-reveal-pill hidden" title="Click to show top bar">
+      <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h3m12 0h3M12 3v3m0 12v3"></path></svg>
+      <span>Bars</span>
+    </button>
+    <div id="focusMiniHud" class="focus-mini-hud hidden" aria-live="polite">
+      <span id="focusHudDot" class="focus-hud-dot"></span>
+      <span id="focusHudText">Pen</span>
+    </div>
+
+    <!-- Floating Live Study Timer Widget -->
+    <div id="stageTimerWidget" class="stage-timer-widget hidden" aria-label="Active Study Block Timer">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring-svg" viewBox="0 0 40 40">
+          <circle class="timer-ring-bg" cx="20" cy="20" r="16"></circle>
+          <circle id="timerRingFg" class="timer-ring-fg" cx="20" cy="20" r="16"></circle>
+        </svg>
+        <span id="stageTimerReadout" class="stage-timer-time">90:00</span>
+      </div>
+      <div class="stage-timer-meta">
+        <strong id="stageTimerLabel">Physics</strong>
+        <div class="stage-timer-btns">
+          <button id="stageTimerToggleBtn" type="button" class="mini-pill-btn" title="Pause / Resume Timer">❚❚</button>
+          <button id="stageTimerPlusQBtn" type="button" class="mini-pill-btn" title="Record 1 solved JEE question toward your weekly goal">+1 Q</button>
+          <button id="stageTimerResetBtn" type="button" class="mini-pill-btn" title="Stop &amp; reset timer">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="voiceCaptionBar" class="voice-caption-bar hidden" role="status" aria-live="polite">
+      <span class="voice-dot"></span>
+      <span id="voiceCaptionText" class="voice-caption-text"></span>
+      <select id="voiceCaptionSelect" class="voice-caption-select" title="Switch Mentor Voice" aria-label="Switch Mentor Voice"></select>
+      <button id="voiceCaptionStopBtn" type="button" class="mini-pill-btn">⏸ Pause</button>
+    </div>
+
+    <!-- 2D Schedule Visual Explanation Stage -->
+    <div id="scheduleVisualOverlay" class="modal-backdrop hidden">
+      <div class="modal-card visual-card">
+        <div class="visual-head">
+          <div class="visual-title-group">
+            <span id="visualSceneBadge" class="visual-scene-badge">🎨 2D Visual Mode</span>
+            <h3 id="visualSceneHeading">Today's Study Visual</h3>
+          </div>
+          <div class="visual-head-actions">
+            <button id="visualNextBtn" type="button" class="btn btn-ghost btn-sm" title="Preview another day's classroom style">🎭 Switch Classroom</button>
+            <button id="visualPauseBtn" type="button" class="btn btn-warm btn-sm" title="Pause / Resume Voice">⏸ Pause</button>
+            <button id="visualCloseBtn" type="button" class="icon-btn" title="Close 2D Visual">✕</button>
+          </div>
+        </div>
+        <canvas id="scheduleVisualCanvas" class="schedule-visual-canvas"></canvas>
+        <div id="visualSpeechSubtitle" class="visual-subtitle-strip">Ready to explain your daily schedule on the board.</div>
+      </div>
+    </div>
+
+    <!-- Personalize / Onboarding Modal -->
+    <div id="onboardingModal" class="modal-backdrop hidden">
+      <div class="modal-card onboarding-card">
+        <div class="modal-head">
+          <h3>✨ Welcome to LectureCanvas Studio</h3>
+          <button id="closeOnboardingBtn" type="button" class="icon-btn">✕</button>
+        </div>
+        <p class="study-note" style="margin-top:0">Personalize your study track &amp; Stickify AI coach in 10 seconds (stored locally in your browser).</p>
+        <form id="onboardingForm" class="onboard-form">
+          <label class="study-field">
+            Your Name (optional)
+            <input id="obNameInput" type="text" placeholder="e.g. Alex, Riya, Sam..." maxlength="32">
+          </label>
+          <label class="study-field">
+            Study Track Preset
+            <select id="obTrackSelect">
+              <option value="jee">JEE Recovery &amp; Prep (Physics • Chem • Maths)</option>
+              <option value="neet">NEET Medical Prep (Biology • Physics • Chem)</option>
+              <option value="coding">Coding, DSA &amp; University (CS • DSA • Build)</option>
+              <option value="boards">High School &amp; Board Exams (Core • Maths • NCERT)</option>
+            </select>
+          </label>
+          <label class="study-field">
+            Today's Schedule Mode
+            <select id="obModeSelect">
+              <option value="weekday">School / College Day (4:30 PM Evening Blocks)</option>
+              <option value="dayoff">Day Off / Holiday (11:00 AM Daytime + Lunch Rest)</option>
+              <option value="weekend">Weekend Coaching / Weekly Audit</option>
+            </select>
+          </label>
+          <div class="onboard-break-row">
+            <label class="study-field">
+              Dinner Break Start
+              <input id="obBreakStart" type="time" value="20:00">
+            </label>
+            <label class="study-field">
+              Dinner Break End
+              <input id="obBreakEnd" type="time" value="21:00">
+            </label>
+          </div>
+          <div class="modal-actions-row">
+            <button id="skipOnboardingBtn" type="button" class="btn btn-ghost">Skip for now</button>
+            <button type="submit" class="btn btn-primary">Save &amp; Launch My Studio →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Pro / License Modal -->
+    <div id="proModal" class="modal-backdrop hidden">
+      <div class="modal-card pro-card">
+        <div class="modal-head">
+          <h3>⚡ LectureCanvas Pro License</h3>
+          <button id="closeProBtn" type="button" class="icon-btn">✕</button>
+        </div>
+        <div id="proStatusBanner" class="pro-status-banner">Free Studio Active — Local AI &amp; Bring-Your-Own API Key included.</div>
+        <div class="pro-tier-grid">
+          <div class="pro-tier-box">
+            <strong>Free Studio</strong>
+            <small>• Split YouTube + Stylus Canvas</small>
+            <small>• Blink Laser &amp; Shape Snapping</small>
+            <small>• Stickify 2D Teacher &amp; Voice Coach</small>
+            <small>• Track Presets &amp; Local AI / BYOK</small>
+          </div>
+          <div class="pro-tier-box is-pro">
+            <strong>Pro Studio (License Unlock)</strong>
+            <small>• Removes Free-tier branding locks</small>
+            <small>• Priority Cloud Sync &amp; Exam Packs ready</small>
+            <small>• Commercial Classroom &amp; Multi-Device License</small>
+            <small>• Lifetime / Annual Creator Support</small>
+          </div>
+        </div>
+        <form id="proLicenseForm" class="chapter-link-row" style="margin-top:10px">
+          <input id="proKeyInput" type="text" placeholder="Enter license key (e.g. LC-PRO-2026-DEMO)">
+          <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toastBar" class="toast-bar hidden" role="status" aria-live="polite">
+      <span id="toastMsg"></span>
+      <button id="toastActionBtn" type="button" class="btn btn-primary btn-sm hidden">Undo</button>
+    </div>
+
+    <!-- Formula Cheat-Sheet Modal -->
+    <div id="formulasModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-head">
+          <h3>∑ Formula Cheat Sheets</h3>
+          <button id="closeFormulasBtn" type="button" class="icon-btn">✕</button>
+        </div>
+        <div class="formula-controls">
+          <div class="segmented" id="formulaSubjectTabs">
+            <button type="button" class="seg-btn active" data-fsubj="All">All</button>
+            <button type="button" class="seg-btn" data-fsubj="Physics">Physics</button>
+            <button type="button" class="seg-btn" data-fsubj="Chemistry">Chemistry</button>
+            <button type="button" class="seg-btn" data-fsubj="Maths">Maths</button>
+          </div>
+          <input id="formulaSearchInput" type="search" placeholder="Search chapter or formula (e.g. Vectors, Mole, Straight Lines)...">
+        </div>
+        <div id="formulaCardsList" class="formula-cards-list"></div>
+      </div>
+    </div>
+
+    <!-- Command Palette Modal (Ctrl+K) -->
+    <div id="cmdPaletteModal" class="modal-backdrop hidden">
+      <div class="modal-card cmd-card">
+        <div class="cmd-search-row">
+          <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="cmdSearchInput" type="text" placeholder="Jump to chapters, library docs, formulas, themes, or actions..." autocomplete="off">
+          <kbd>Esc</kbd>
+        </div>
+        <div id="cmdResultsList" class="cmd-results-list"></div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="helpModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Shortcuts &amp; Workflow Tips</h3>
+          <button id="closeHelpBtn" type="button" class="icon-btn">✕</button>
+        </div>
+        <div class="shortcut-grid">
+          <div><kbd>P</kbd> Pen (hold to snap shapes)</div>
+          <div><kbd>D</kbd> Direct Stylus Ink (hover-free)</div>
+          <div><kbd>K</kbd> Laser Pointer (fading trace)</div>
+          <div><kbd>Space</kbd> Play / Pause video</div>
+          <div><kbd>H</kbd> Highlighter</div>
+          <div><kbd>J</kbd> / <kbd>L</kbd> Rewind / Forward 10s</div>
+          <div><kbd>T</kbd> Click anywhere to Type</div>
+          <div><kbd>V</kbd> Interact inside YouTube UI</div>
+          <div><kbd>A</kbd> / <kbd>R</kbd> Arrow / Box</div>
+          <div><kbd>I</kbd> Hide / Show Ink</div>
+          <div><kbd>E</kbd> Stroke Eraser</div>
+          <div><kbd>F</kbd> Focus Auto-Hide Bars</div>
+          <div><kbd>Q</kbd> Questions &amp; Notes Drawer</div>
+          <div><kbd>C</kbd> AI Lecture Chatbot</div>
+          <div><kbd>S</kbd> JEE Study Plan &amp; Timer</div>
+          <div><kbd>Ctrl+K</kbd> Command Palette</div>
+          <div><kbd>Ctrl+Z</kbd> Undo</div>
+          <div><kbd>Ctrl+Y</kbd> Redo</div>
+        </div>
+        <p class="modal-note">
+          Tip: Hold still for 0.4s at the end of a Pen stroke to auto-snap Straight Lines, Circles, Triangles, or Rectangles. Use A–B Loop on tough derivations.
+        </p>
+      </div>
+    </div>
+  </main>
+  <script src="app.js?v=pub-1.0.0" type="module"></script>
+</body>
+</html>

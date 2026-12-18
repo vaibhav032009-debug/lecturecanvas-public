@@ -1,0 +1,15 @@
+{
+  "name": "lecture-canvas",
+  "version": "1.0.0",
+  "description": "Watch YouTube video lectures while writing notes, drawings, and questions anywhere on screen.",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.1"
+  }
+}
