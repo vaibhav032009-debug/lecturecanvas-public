@@ -2807,7 +2807,7 @@ function renderHomeSchedule() {
   const emptySampleBtn = document.getElementById('emptySampleBtn');
   if (emptySampleBtn && nextScheduledCard) {
     const slotTag = nextScheduledCard.startClock ? ` • ${nextScheduledCard.startClock}` : '';
-    emptySampleBtn.textContent = `▶ Start: ${nextScheduledCard.subjectTag} (${nextScheduledCard.minutes}m${slotTag})`;
+    emptySampleBtn.textContent = `▶ Start next lecture: ${nextScheduledCard.subjectTag} (${nextScheduledCard.minutes}m${slotTag})`;
   }
 
   if (els.homeLiveStatus) {
@@ -3685,7 +3685,7 @@ function buildCommandPaletteItems() {
     { tag: 'Theme', title: 'Paper: Midnight OLED (Pitch)', sub: 'High-contrast pitch black canvas', run: () => { state.paper = 'paper-plain theme-oled'; applyPaper(); } },
     { tag: 'Theme', title: 'Paper: Dark Dotted', sub: 'Default studio dark dotted paper', run: () => { state.paper = 'paper-dots theme-dark'; applyPaper(); } },
     { tag: 'Tool', title: 'Laser Pointer (K)', sub: 'Fading highlight trail over video or notes', run: () => setTool('laser') },
-    { tag: 'Plan', title: 'Open Study Plan Studio (S)', sub: 'Timetable, 6-week roadmap, Study Library & stats', run: () => setActiveSection('plan') },
+    { tag: 'Plan', title: 'Open study plan (S)', sub: 'Timetable, 6-week plan, library & progress', run: () => setActiveSection('plan') },
   ];
   return [...items, ...quickActions];
 }
@@ -3807,7 +3807,7 @@ function bindEvents() {
   document.getElementById('emptyFreeCanvasBtn')?.addEventListener('click', () => {
     els.emptyPrompt.classList.add('hidden');
     syncHomeLandingChrome();
-    showToast('Free Canvas ready — draw anywhere! Click Canvas in top bar to show Today’s card again.');
+    showToast('Blank canvas ready — draw anywhere. Tap Canvas at the top to see today’s plan again.');
   });
   document.getElementById('emptyOpenPlanBtn')?.addEventListener('click', () => {
     setActiveSection('plan');

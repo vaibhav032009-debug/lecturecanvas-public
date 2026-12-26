@@ -4,25 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LectureCanvas — Watch Video Lectures &amp; Write Notes Anywhere</title>
-  <meta name="description" content="Free interactive lecture study studio: watch YouTube lectures alongside an infinite stylus whiteboard, automated study schedules (JEE, NEET, Coding, Boards), KaTeX formulas, and an AI voice study coach." />
+  <meta name="description" content="Watch YouTube lectures and write notes beside them: stylus whiteboard, study plans for JEE, NEET, Coding and Boards, formula sheets, and an AI tutor." />
   <meta name="keywords" content="LectureCanvas, YouTube lecture notes, stylus whiteboard, JEE study planner, NEET timetable, coding lecture studio, AI study coach" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0b0d14" />
+  <meta name="theme-color" content="#161226" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="LectureCanvas — Watch Video Lectures &amp; Write Anywhere" />
-  <meta property="og:description" content="Interactive video lecture workspace with low-latency stylus whiteboard, smart daily schedules, 2D study coach, and AI Q&amp;A." />
+  <meta property="og:description" content="Watch a lecture, write notes next to it, follow today's study plan, and ask the AI tutor when you get stuck." />
   <meta property="og:image" content="/assets/hero-study.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LectureCanvas — Watch &amp; Write Anywhere" />
-  <meta name="twitter:description" content="Write notes directly over video lectures, plan your exam prep, and study with an interactive AI coach." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%230b0d14'/%3E%3Cpath d='M12 3L4.5 13.5H11L9.5 21L19.5 10.5H13L12 3Z' fill='%23f59e0b'/%3E%3Ccircle cx='18.5' cy='5.5' r='2' fill='%232dd4bf'/%3E%3C/svg%3E" />
+  <meta name="twitter:description" content="Write notes beside your lectures, plan your exam prep, and ask the AI tutor when you get stuck." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23161226'/%3E%3Cpath d='M12 3L4.5 13.5H11L9.5 21L19.5 10.5H13L12 3Z' fill='%23e8c476'/%3E%3Ccircle cx='18.5' cy='5.5' r='2' fill='%23c9bcff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css" />
   <script defer src="/assets/vendor/katex/katex.min.js"></script>
   <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=pub-1.0.0" />
+  <link rel="stylesheet" href="styles.css?v=premium-dec26" />
 </head>
 <body class="paper-dots theme-dark is-home-landing">
   <!-- Top Studio Bar -->
@@ -42,14 +42,14 @@
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
           <span>Canvas</span>
         </button>
-        <button id="studyPlanToggleBtn" type="button" class="seg-btn" title="Open Dedicated Study Plan, Chapters &amp; Library Studio (S)">
+        <button id="studyPlanToggleBtn" type="button" class="seg-btn" title="Open study plan, chapters &amp; library (S)">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
           <span>Plan</span>
           <span id="activeTimerPill" class="badge hidden">90:00</span>
         </button>
       </div>
       <form id="urlForm" class="url-form" autocomplete="off">
-        <input id="ytUrlInput" type="text" placeholder="Paste YouTube lecture URL or ID..." aria-label="YouTube lecture URL or video ID">
+        <input id="ytUrlInput" type="text" placeholder="Paste a YouTube link..." aria-label="YouTube lecture URL or video ID">
         <button type="submit" class="btn btn-primary">
           <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
           <span>Load</span>
@@ -118,7 +118,7 @@
           <span>Style</span>
         </button>
         <div id="paperMenu" class="popover-menu popover-right hidden">
-          <div class="popover-title">Study Paper Presets</div>
+          <div class="popover-title">Paper style</div>
           <button type="button" class="menu-item active" data-paper="paper-dots theme-dark">Dark — Dotted</button>
           <button type="button" class="menu-item" data-paper="paper-grid theme-dark">Dark — Grid</button>
           <button type="button" class="menu-item" data-paper="paper-ruled theme-dark">Dark — Ruled</button>
@@ -132,7 +132,7 @@
           <button type="button" class="menu-item" data-paper="paper-dots theme-cream">Warm Cream — Dotted</button>
           <button type="button" class="menu-item" data-paper="paper-ruled theme-cream">Warm Cream — Ruled</button>
           <div class="menu-divider"></div>
-          <div class="popover-title">Note Writing Font</div>
+          <div class="popover-title">Note font</div>
           <button type="button" class="menu-item active" data-note-font="sans">Clean Sans (Modern UI)</button>
           <button type="button" class="menu-item" data-note-font="hand">Handwritten (Ink Script)</button>
           <button type="button" class="menu-item" data-note-font="serif">Academic Serif (Textbook)</button>
@@ -143,7 +143,7 @@
           <button type="button" class="menu-item" id="insertAxesBtn">┼ Insert X-Y Axes on Page</button>
         </div>
       </div>
-      <button id="formulasBtn" type="button" class="btn btn-ghost btn-sm" title="JEE Quick Formula Cheat Sheets">
+      <button id="formulasBtn" type="button" class="btn btn-ghost btn-sm" title="Formula sheets">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"></path></svg>
         <span>Formulas</span>
       </button>
@@ -196,13 +196,13 @@
         <div class="empty-hero">
           <img src="/assets/hero-study.jpg" alt="LectureCanvas Focus Workspace" class="empty-hero-img">
           <div class="empty-hero-overlay">
-            <span id="homeScheduleBadge" class="focus-badge">✦ Daily Focus Studio</span>
+            <span id="homeScheduleBadge" class="focus-badge">✦ Today's study plan</span>
           </div>
         </div>
         <div class="empty-body">
-          <h1 id="homeScheduleHeading">Today&#39;s Study Schedule</h1>
+          <h1 id="homeScheduleHeading">Study today&#39;s lectures, write notes beside them</h1>
           <p id="homeScheduleSub">
-            Resume your next scheduled study block below, or paste any YouTube lecture URL above to annotate live.
+            Start your next lecture below, or paste any YouTube link above and write notes next to the video.
           </p>
           <div id="homeLiveStatus" class="home-live-status">
             <span class="live-status-pill is-live">● Live Block: Physics — Kinematics 2D</span>
@@ -210,17 +210,17 @@
           </div>
           <div class="empty-actions">
             <button type="button" class="btn btn-primary" id="emptySampleBtn">
-              ▶ Start Next Block
+              ▶ Start next lecture
             </button>
             <button type="button" class="btn btn-warm" id="emptyOpenPlanBtn">
               <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-              <span>Open Plan Studio</span>
+              <span>View study plan</span>
             </button>
             <button type="button" class="btn btn-ghost" id="emptyPasteFocusBtn">
-              Paste YouTube Link
+              Paste a YouTube link
             </button>
             <button type="button" class="btn btn-ghost" id="emptyFreeCanvasBtn" title="Hide this card and draw across the full screen">
-              Free Canvas
+              Open blank canvas
             </button>
           </div>
 
@@ -278,26 +278,26 @@
             </button>
           </div>
 
-          <div class="home-studio-strip" aria-label="Study Hub Shortcuts">
+          <div class="home-studio-strip" aria-label="Study shortcuts">
             <button type="button" class="studio-mini-card" id="homeOpenPlanCard">
-              <img src="/assets/plan-banner.jpg" alt="Study Plan Studio" loading="lazy">
+              <img src="/assets/plan-banner.jpg" alt="Study plan" loading="lazy">
               <div>
-                <strong>Study Plan Studio</strong>
-                <small>Timetable, 6-week roadmap &amp; timers</small>
+                <strong>Study plan</strong>
+                <small>Today's timetable, 6-week plan &amp; focus timer</small>
               </div>
             </button>
             <button type="button" class="studio-mini-card" id="homeOpenAiCard">
               <img src="/assets/ai-tutor-banner.jpg" alt="AI Lecture Tutor" loading="lazy">
               <div>
-                <strong>AI Lecture Tutor</strong>
-                <small>Video context + your notes &amp; doubts</small>
+                <strong>AI tutor</strong>
+                <small>Ask about the lecture, your notes and your doubts</small>
               </div>
             </button>
             <button type="button" class="studio-mini-card" id="homeOpenBacklogCard">
               <img src="/assets/backlog-vault.jpg" alt="Study Library" loading="lazy">
               <div>
-                <strong>Study Library</strong>
-                <small>Import guides, PDFs, links &amp; notes</small>
+                <strong>My library</strong>
+                <small>Your guides, PDFs, links &amp; notes in one place</small>
               </div>
             </button>
           </div>
@@ -413,7 +413,7 @@
     <aside id="chatDrawer" class="chat-drawer hidden" aria-label="AI Lecture Tutor Chatbot">
       <div class="drawer-header">
         <div>
-          <h2>✦ Lecture AI Tutor</h2>
+          <h2>✦ AI tutor</h2>
           <small id="chatContextStatus">Waiting for lecture...</small>
         </div>
         <div class="drawer-head-actions">
@@ -425,7 +425,7 @@
       <div class="drawer-art-banner">
         <img src="/assets/ai-tutor-banner.jpg" alt="Lecture AI Tutor Visual" loading="lazy">
         <div class="drawer-art-overlay">
-          <span>Synced with video transcript, screen notes &amp; JEE plan</span>
+          <span>Uses the lecture transcript, your notes &amp; your study plan</span>
         </div>
       </div>
       <div id="chatContextBar" class="chat-context-bar">
@@ -475,12 +475,12 @@
     </aside>
 
     <!-- Dedicated Full-Screen Study Plan & Library Studio Section -->
-    <section id="studyPlanDrawer" class="study-section hidden" aria-label="Study Plan Studio">
+    <section id="studyPlanDrawer" class="study-section hidden" aria-label="Study plan">
       <div class="study-section-bar">
         <div class="study-section-bar-inner">
           <div>
-            <h2>📅 Study Plan Studio</h2>
-            <small>Science-backed focus blocks • Track presets • Personal Study Library</small>
+            <h2>📅 Study plan</h2>
+            <small>Today's lectures, chapters, weekly goals &amp; your library</small>
           </div>
           <div class="study-tabs" role="tablist">
             <button type="button" class="study-tab active" data-study-tab="today">Today</button>
