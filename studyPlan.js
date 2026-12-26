@@ -1634,7 +1634,7 @@ function renderLibraryTab(root) {
     '/assets/backlog-vault.jpg',
     'Study Library',
     'Your Personal Workbooks, Notes & Study Links',
-    'Import .md / .txt guides or save PDF & workbook links to annotate right inside LectureCanvas',
+    'Add .md / .txt guides or PDF & workbook links and write notes on them inside LectureCanvas',
   );
   vaultBanner.classList.add('study-span-full');
   root.appendChild(vaultBanner);
